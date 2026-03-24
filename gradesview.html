@@ -1,0 +1,2196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Grade Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-600: #4b5563;
+            --gray-800: #1f2937;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--gray-800);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Landing Page */
+        .landing-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 20px;
+        }
+
+        .landing-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .school-logo {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+
+        .school-logo-placeholder {
+            width: 120px;
+            height: 120px;
+            background: var(--gray-200);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: var(--gray-600);
+            font-size: 48px;
+        }
+
+        .landing-card h1 {
+            color: var(--gray-800);
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        .landing-card .teacher-name {
+            color: var(--gray-600);
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .parent-access {
+            margin-top: 30px;
+        }
+
+        .parent-access h3 {
+            margin-bottom: 15px;
+            color: var(--gray-800);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="number"],
+        select {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            padding: 12px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        button.secondary {
+            background: var(--gray-200);
+            color: var(--gray-800);
+        }
+
+        button.secondary:hover {
+            background: var(--gray-300);
+        }
+
+        button.danger {
+            background: var(--danger);
+        }
+
+        button.success {
+            background: var(--success);
+        }
+
+        .admin-icon {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+            font-size: 18px;
+        }
+
+        .admin-icon:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+        }
+
+        /* Login Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            color: var(--gray-800);
+        }
+
+        .modal input {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* Admin Panel */
+        .admin-panel {
+            background: white;
+            min-height: 100vh;
+            animation: fadeIn 0.3s;
+        }
+
+        .admin-header {
+            background: var(--gray-800);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .admin-header h1 {
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .admin-nav {
+            background: var(--gray-100);
+            padding: 15px 30px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .nav-btn {
+            background: transparent;
+            color: var(--gray-600);
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .nav-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .admin-content {
+            padding: 30px;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .card h3 {
+            margin-bottom: 20px;
+            color: var(--gray-800);
+            font-size: 1.2rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        th {
+            background: var(--gray-100);
+            font-weight: 600;
+            color: var(--gray-800);
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background: var(--gray-100);
+        }
+
+        .grade-input {
+            width: 70px;
+            padding: 6px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .status-passed {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .status-failed {
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        .status-improvement {
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        /* Dashboard Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-card h4 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        /* Search and Filter */
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-bar input,
+        .search-bar select {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        /* Parent View */
+        .parent-view {
+            background: white;
+            min-height: 100vh;
+            padding: 30px;
+            animation: fadeIn 0.5s;
+        }
+
+        .parent-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        .parent-header img {
+            max-width: 100px;
+            margin-bottom: 15px;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: var(--gray-800);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+            z-index: 100;
+        }
+
+        /* Print Styles */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .parent-view {
+                padding: 0;
+            }
+            body {
+                background: white;
+            }
+        }
+
+        /* Bulk Upload */
+        .upload-zone {
+            border: 2px dashed var(--gray-300);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary);
+            background: var(--gray-100);
+        }
+
+        .upload-zone.dragover {
+            border-color: var(--primary);
+            background: rgba(37, 99, 235, 0.1);
+        }
+
+        .preview-table {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .error-row {
+            background: rgba(239, 68, 68, 0.1) !important;
+        }
+
+        .warning-row {
+            background: rgba(245, 158, 11, 0.1) !important;
+        }
+
+        /* Access Codes */
+        .code-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .code-item {
+            background: var(--gray-100);
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .code-value {
+            font-family: monospace;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+            letter-spacing: 2px;
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--gray-800);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            z-index: 2000;
+            animation: slideInRight 0.3s;
+            max-width: 350px;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(400px); }
+            to { transform: translateX(0); }
+        }
+
+        .toast.success {
+            background: var(--success);
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .landing-card {
+                padding: 30px 20px;
+            }
+            
+            .admin-header {
+                padding: 15px;
+            }
+            
+            .admin-content {
+                padding: 15px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+        }
+
+        /* Wizard Steps */
+        .wizard-steps {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .step.active {
+            color: var(--primary);
+        }
+
+        .step.completed {
+            color: var(--success);
+        }
+
+        .step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .step.active .step-number {
+            background: var(--primary);
+            color: white;
+        }
+
+        .step.completed .step-number {
+            background: var(--success);
+            color: white;
+        }
+
+        /* Action Buttons */
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .btn-icon.delete {
+            background: var(--danger);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray-600);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* Color indicators */
+        .indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .indicator.passed { background: var(--success); }
+        .indicator.failed { background: var(--danger); }
+        .indicator.improvement { background: var(--warning); }
+
+        /* File input styling */
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-label {
+            display: inline-block;
+            padding: 12px 24px;
+            background: var(--gray-200);
+            color: var(--gray-800);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .file-label:hover {
+            background: var(--gray-300);
+        }
+
+        /* Password strength */
+        .password-strength {
+            height: 4px;
+            background: var(--gray-200);
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .password-strength-bar {
+            height: 100%;
+            width: 0;
+            transition: all 0.3s;
+        }
+
+        .strength-weak { background: var(--danger); width: 33%; }
+        .strength-medium { background: var(--warning); width: 66%; }
+        .strength-strong { background: var(--success); width: 100%; }
+    </style>
+</head>
+<body>
+
+    <!-- Landing Page -->
+    <div id="landingPage" class="landing-page">
+        <div class="admin-icon" onclick="showLoginModal()" title="Admin Access">🔒</div>
+        
+        <div class="landing-card">
+            <div id="logoContainer">
+                <div class="school-logo-placeholder">🏫</div>
+            </div>
+            <h1 id="schoolNameDisplay">School Name</h1>
+            <p class="teacher-name" id="teacherNameDisplay">Teacher's Name</p>
+            
+            <div class="parent-access">
+                <h3>👨‍👩‍👧 Parent Access</h3>
+                <p style="color: var(--gray-600); margin-bottom: 15px; font-size: 0.9rem;">
+                    Enter your child's unique access code to view grades
+                </p>
+                <div class="input-group">
+                    <input type="text" id="accessCodeInput" placeholder="Enter access code (e.g., ABC123)" maxlength="10">
+                    <button onclick="accessGrades()">View Grades</button>
+                </div>
+                <p id="accessError" style="color: var(--danger); margin-top: 10px; font-size: 0.9rem; display: none;">
+                    Invalid access code. Please try again.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal-overlay hidden" onclick="if(event.target === this) hideLoginModal()">
+        <div class="modal">
+            <h2>🔐 Admin Login</h2>
+            <input type="password" id="adminPassword" placeholder="Enter admin password" onkeypress="if(event.key === 'Enter') login()">
+            <div class="modal-buttons">
+                <button class="secondary" onclick="hideLoginModal()">Cancel</button>
+                <button onclick="login()">Login</button>
+            </div>
+            <p id="loginError" style="color: var(--danger); margin-top: 15px; font-size: 0.9rem; display: none;">
+                Incorrect password. Please try again.
+            </p>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="admin-panel hidden">
+        <div class="admin-header">
+            <h1>
+                <span id="adminSchoolLogo" style="font-size: 24px;">🏫</span>
+                <span id="adminSchoolName">School Grade Management</span>
+            </h1>
+            <div class="header-actions">
+                <span style="opacity: 0.8; font-size: 0.9rem;">👨‍🏫 <span id="adminTeacherName">Teacher</span></span>
+                <button class="secondary" onclick="logout()" style="font-size: 14px; padding: 8px 16px;">Logout</button>
+            </div>
+        </div>
+
+        <div class="admin-nav">
+            <button class="nav-btn active" onclick="showSection('dashboard')">📊 Dashboard</button>
+            <button class="nav-btn" onclick="showSection('students')">👤 Students</button>
+            <button class="nav-btn" onclick="showSection('grades')">📝 Grades</button>
+            <button class="nav-btn" onclick="showSection('bulkUpload')">📤 Bulk Upload</button>
+            <button class="nav-btn" onclick="showSection('accessCodes')">🔑 Access Codes</button>
+            <button class="nav-btn" onclick="showSection('settings')">⚙️ Settings</button>
+        </div>
+
+        <div class="admin-content">
+            <!-- Dashboard Section -->
+            <div id="dashboardSection" class="section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h4 id="totalStudents">0</h4>
+                        <p>Total Students</p>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                        <h4 id="passedStudents">0</h4>
+                        <p>Passed</p>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                        <h4 id="failedStudents">0</h4>
+                        <p>Failed</p>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                        <h4 id="improvementStudents">0</h4>
+                        <p>Needs Improvement</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Recent Grade Overview</h3>
+                    <div class="search-bar">
+                        <input type="text" id="dashboardSearch" placeholder="Search student name..." oninput="filterDashboard()">
+                        <select id="dashboardSectionFilter" onchange="filterDashboard()">
+                            <option value="">All Sections</option>
+                        </select>
+                        <select id="dashboardGrade" onchange="filterDashboard()">
+                            <option value="">All Grade Levels</option>
+                            <option value="7">Grade 7</option>
+                            <option value="8">Grade 8</option>
+                            <option value="9">Grade 9</option>
+                            <option value="10">Grade 10</option>
+                        </select>
+                    </div>
+                    <div class="table-container">
+                        <table id="dashboardTable">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Grade/Section</th>
+                                    <th>Subjects</th>
+                                    <th>Avg Final Grade</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboardBody">
+                                <!-- Dynamic content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Students Section -->
+            <div id="studentsSection" class="section">
+                <div class="card">
+                    <h3>Add New Student</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Student Name *</label>
+                            <input type="text" id="newStudentName" placeholder="Last Name, First Name Middle Initial">
+                        </div>
+                        <div class="form-group">
+                            <label>Grade Level *</label>
+                            <select id="newStudentGrade">
+                                <option value="">Select Grade</option>
+                                <option value="7">Grade 7</option>
+                                <option value="8">Grade 8</option>
+                                <option value="9">Grade 9</option>
+                                <option value="10">Grade 10</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Section *</label>
+                            <input type="text" id="newStudentSection" placeholder="e.g., A, B, Rose, etc.">
+                        </div>
+                    </div>
+                    <button onclick="addStudent()" class="success">➕ Add Student</button>
+                </div>
+
+                <div class="card">
+                    <h3>Student List</h3>
+                    <div class="search-bar">
+                        <input type="text" id="studentSearch" placeholder="Search students..." oninput="renderStudents()">
+                    </div>
+                    <div class="table-container">
+                        <table id="studentsTable">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Grade</th>
+                                    <th>Section</th>
+                                    <th>Access Code</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsBody">
+                                <!-- Dynamic content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grades Section -->
+            <div id="gradesSection" class="section">
+                <div class="card">
+                    <h3>Grade Entry - Philippine JHS Trimester System</h3>
+                    <div class="search-bar">
+                        <select id="gradeStudentSelect" onchange="loadStudentGrades()">
+                            <option value="">Select Student</option>
+                        </select>
+                    </div>
+                    
+                    <div id="gradeEditor" class="hidden">
+                        <div style="margin-bottom: 20px; padding: 15px; background: var(--gray-100); border-radius: 8px;">
+                            <strong>Student:</strong> <span id="gradeStudentName"></span> | 
+                            <strong>Grade:</strong> <span id="gradeStudentInfo"></span>
+                        </div>
+                        
+                        <div class="table-container">
+                            <table id="gradesTable">
+                                <thead>
+                                    <tr>
+                                        <th>Subject</th>
+                                        <th>1st Trimester</th>
+                                        <th>2nd Trimester</th>
+                                        <th>3rd Trimester</th>
+                                        <th>Final Grade</th>
+                                        <th>Remarks</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="gradesBody">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div style="margin-top: 20px; display: flex; gap: 10px;">
+                            <button onclick="saveGrades()" class="success">💾 Save Grades</button>
+                            <button onclick="autoCalculateFinals()" class="secondary">🧮 Auto-Calculate Finals</button>
+                            <button onclick="printStudentReport()" class="secondary">🖨️ Print Report</button>
+                        </div>
+                    </div>
+                    
+                    <div id="noStudentSelected" style="text-align: center; padding: 40px; color: var(--gray-600);">
+                        <div style="font-size: 48px; margin-bottom: 15px;">📝</div>
+                        <p>Select a student to enter or edit grades</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bulk Upload Section -->
+            <div id="bulkUploadSection" class="section">
+                <div class="wizard-steps">
+                    <div class="step active" id="step1">
+                        <div class="step-number">1</div>
+                        <span>Upload</span>
+                    </div>
+                    <div class="step" id="step2">
+                        <div class="step-number">2</div>
+                        <span>Preview</span>
+                    </div>
+                    <div class="step" id="step3">
+                        <div class="step-number">3</div>
+                        <span>Confirm</span>
+                    </div>
+                </div>
+
+                <div class="card" id="uploadStep">
+                    <h3>📤 Bulk Grade Upload</h3>
+                    <p style="margin-bottom: 20px; color: var(--gray-600);">
+                        Download the template, fill in the grades, then upload. The system will validate and preview before saving.
+                    </p>
+                    
+                    <div style="margin-bottom: 30px;">
+                        <button onclick="downloadTemplate()" class="secondary">📥 Download CSV Template</button>
+                    </div>
+
+                    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('csvFile').click()" ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                        <div style="font-size: 48px; margin-bottom: 15px;">📁</div>
+                        <p style="font-weight: 600; margin-bottom: 10px;">Click or drag CSV file here</p>
+                        <p style="color: var(--gray-600); font-size: 0.9rem;">Supports: .csv files with student grades</p>
+                        <input type="file" id="csvFile" accept=".csv" onchange="handleFileSelect(event)">
+                    </div>
+                </div>
+
+                <div class="card hidden" id="previewStep">
+                    <h3>Preview Upload Data</h3>
+                    <div class="preview-table">
+                        <table id="previewTable">
+                            <thead>
+                                <tr>
+                                    <th>Row</th>
+                                    <th>Student</th>
+                                    <th>Subject</th>
+                                    <th>1st Tri</th>
+                                    <th>2nd Tri</th>
+                                    <th>3rd Tri</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="previewBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="previewErrors" style="margin-top: 15px; padding: 15px; background: rgba(239, 68, 68, 0.1); border-radius: 8px; display: none;">
+                        <strong style="color: var(--danger);">⚠️ Errors Found:</strong>
+                        <ul id="errorList" style="margin-top: 10px; margin-left: 20px; color: var(--danger);"></ul>
+                    </div>
+                    <div style="margin-top: 20px; display: flex; gap: 10px;">
+                        <button onclick="backToUpload()" class="secondary">← Back</button>
+                        <button onclick="confirmUpload()" class="success" id="confirmBtn">✓ Confirm Import</button>
+                    </div>
+                </div>
+
+                <div class="card hidden" id="resultStep">
+                    <h3>✅ Upload Complete</h3>
+                    <div id="uploadResults" style="padding: 20px; background: rgba(16, 185, 129, 0.1); border-radius: 8px; margin-bottom: 20px;">
+                        <!-- Results -->
+                    </div>
+                    <button onclick="resetUpload()" class="success">Upload Another File</button>
+                </div>
+            </div>
+
+            <!-- Access Codes Section -->
+            <div id="accessCodesSection" class="section">
+                <div class="card">
+                    <h3>🔑 Parent Access Codes</h3>
+                    <div style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button onclick="generateAllCodes()" class="success">🔄 Generate All Codes</button>
+                        <button onclick="exportCodesCSV()" class="secondary">📥 Export to CSV</button>
+                        <button onclick="printCodes()" class="secondary">🖨️ Print All Codes</button>
+                    </div>
+                    
+                    <div class="search-bar">
+                        <input type="text" id="codeSearch" placeholder="Search student..." oninput="renderAccessCodes()">
+                    </div>
+
+                    <div id="codesContainer" class="code-list">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settingsSection" class="section">
+                <div class="card">
+                    <h3>⚙️ School Settings</h3>
+                    <div class="form-group">
+                        <label>School Name</label>
+                        <input type="text" id="settingSchoolName" placeholder="Enter school name">
+                    </div>
+                    <div class="form-group">
+                        <label>Teacher Name</label>
+                        <input type="text" id="settingTeacherName" placeholder="Enter teacher name">
+                    </div>
+                    <div class="form-group">
+                        <label>School Logo</label>
+                        <input type="file" id="logoUpload" accept="image/*" onchange="handleLogoUpload(event)">
+                        <label for="logoUpload" class="file-label">📷 Choose Image</label>
+                        <div id="logoPreview" style="margin-top: 15px; max-width: 200px;"></div>
+                    </div>
+                    <button onclick="saveSettings()" class="success">💾 Save Settings</button>
+                </div>
+
+                <div class="card">
+                    <h3>🔐 Security Settings</h3>
+                    <div class="form-group">
+                        <label>Current Password</label>
+                        <input type="password" id="currentPassword" placeholder="Enter current password">
+                    </div>
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" id="newPassword" placeholder="Enter new password" oninput="checkPasswordStrength()">
+                        <div class="password-strength">
+                            <div class="password-strength-bar" id="strengthBar"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm New Password</label>
+                        <input type="password" id="confirmPassword" placeholder="Confirm new password">
+                    </div>
+                    <button onclick="changePassword()" class="success">🔑 Change Password</button>
+                </div>
+
+                <div class="card">
+                    <h3>📊 Grading Configuration</h3>
+                    <div class="form-group">
+                        <label>Passing Grade Threshold</label>
+                        <input type="number" id="passingThreshold" value="75" min="0" max="100">
+                        <small style="color: var(--gray-600); display: block; margin-top: 5px;">Students with final grade ≥ this value will be marked as "Passed"</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Needs Improvement Threshold</label>
+                        <input type="number" id="improvementThreshold" value="80" min="0" max="100">
+                        <small style="color: var(--gray-600); display: block; margin-top: 5px;">Students with final grade < this value (but ≥ passing) will be marked as "Needs Improvement"</small>
+                    </div>
+                    <button onclick="saveGradingConfig()" class="success">💾 Save Configuration</button>
+                </div>
+
+                <div class="card" style="border-color: var(--danger);">
+                    <h3 style="color: var(--danger);">⚠️ Danger Zone</h3>
+                    <p style="margin-bottom: 15px; color: var(--gray-600);">Clear all data. This action cannot be undone.</p>
+                    <button onclick="clearAllData()" class="danger" style="background: white; color: var(--danger); border: 2px solid var(--danger);">🗑️ Clear All Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Parent View -->
+    <div id="parentView" class="parent-view hidden">
+        <button class="back-btn no-print" onclick="backToLanding()">← Back to Home</button>
+        
+        <div class="parent-header">
+            <img id="parentLogo" src="" alt="School Logo" style="display: none;">
+            <div id="parentLogoPlaceholder" class="school-logo-placeholder" style="margin: 0 auto 15px; width: 80px; height: 80px; font-size: 32px;">🏫</div>
+            <h1 id="parentSchoolName">School Name</h1>
+            <p style="color: var(--gray-600);">Teacher: <span id="parentTeacherName">Teacher Name</span></p>
+        </div>
+
+        <div class="grades-table">
+            <div style="text-align: center; margin-bottom: 30px; padding: 20px; background: var(--gray-100); border-radius: 12px;">
+                <h2 id="parentStudentName" style="color: var(--gray-800); margin-bottom: 5px;">Student Name</h2>
+                <p style="color: var(--gray-600);">
+                    <span id="parentGradeLevel">Grade 7</span> - Section <span id="parentSection">A</span>
+                </p>
+            </div>
+
+            <div class="table-container">
+                <table id="parentGradesTable">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>1st Trimester</th>
+                            <th>2nd Trimester</th>
+                            <th>3rd Trimester</th>
+                            <th>Final Grade</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody id="parentGradesBody">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="margin-top: 30px; text-align: center; padding: 20px; background: rgba(37, 99, 235, 0.1); border-radius: 12px;">
+                <p style="color: var(--gray-600); font-size: 0.9rem;">
+                    <strong>General Average:</strong> <span id="parentGeneralAverage" style="font-size: 1.2rem; color: var(--primary); font-weight: bold;">--</span>
+                </p>
+                <p style="color: var(--gray-600); margin-top: 10px; font-size: 0.85rem;">
+                    This is an official grade report from the school.
+                </p>
+            </div>
+
+            <div class="no-print" style="margin-top: 30px; text-align: center;">
+                <button onclick="window.print()" class="secondary">🖨️ Print Report</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Management
+        const defaultSubjects = [
+            'Filipino',
+            'English',
+            'Mathematics',
+            'Science',
+            'Araling Panlipunan',
+            'Edukasyon sa Pagpapakatao (EsP)',
+            'Technology & Livelihood Education (TLE)',
+            'MAPEH'
+        ];
+
+        let appData = {
+            schoolName: 'Philippine Junior High School',
+            teacherName: 'Class Adviser',
+            logo: null,
+            adminPassword: 'admin123', // Default password
+            passingThreshold: 75,
+            improvementThreshold: 80,
+            students: [],
+            grades: {} // studentId -> { subject -> { t1, t2, t3, final, remarks } }
+        };
+
+        let currentUploadData = [];
+        let editingStudentId = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            updateLandingPage();
+        });
+
+        function loadData() {
+            const saved = localStorage.getItem('gradeManagementData');
+            if (saved) {
+                appData = JSON.parse(saved);
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('gradeManagementData', JSON.stringify(appData));
+        }
+
+        function updateLandingPage() {
+            document.getElementById('schoolNameDisplay').textContent = appData.schoolName;
+            document.getElementById('teacherNameDisplay').textContent = appData.teacherName;
+            
+            const logoContainer = document.getElementById('logoContainer');
+            if (appData.logo) {
+                logoContainer.innerHTML = `<img src="${appData.logo}" alt="School Logo" class="school-logo">`;
+            } else {
+                logoContainer.innerHTML = `<div class="school-logo-placeholder">🏫</div>`;
+            }
+        }
+
+        // Login System
+        function showLoginModal() {
+            document.getElementById('loginModal').classList.remove('hidden');
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('adminPassword').focus();
+            document.getElementById('loginError').style.display = 'none';
+        }
+
+        function hideLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+        }
+
+        function login() {
+            const password = document.getElementById('adminPassword').value;
+            if (password === appData.adminPassword) {
+                hideLoginModal();
+                showAdminPanel();
+                showToast('Welcome to Admin Panel!', 'success');
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        function logout() {
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('landingPage').classList.remove('hidden');
+            showToast('Logged out successfully', 'success');
+        }
+
+        function showAdminPanel() {
+            document.getElementById('landingPage').classList.add('hidden');
+            document.getElementById('adminPanel').classList.remove('hidden');
+            
+            // Update header info
+            document.getElementById('adminSchoolName').textContent = appData.schoolName;
+            document.getElementById('adminTeacherName').textContent = appData.teacherName;
+            if (appData.logo) {
+                document.getElementById('adminSchoolLogo').innerHTML = `<img src="${appData.logo}" style="height: 30px; vertical-align: middle; border-radius: 4px;">`;
+            }
+            
+            renderDashboard();
+            updateGradeStudentSelect();
+            renderStudents();
+            renderAccessCodes();
+            loadSettings();
+        }
+
+        // Navigation
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            // Show selected
+            document.getElementById(sectionName + 'Section').classList.add('active');
+            event.target.classList.add('active');
+            
+            if (sectionName === 'dashboard') renderDashboard();
+            if (sectionName === 'students') renderStudents();
+            if (sectionName === 'accessCodes') renderAccessCodes();
+        }
+
+        // Dashboard
+        function renderDashboard() {
+            const students = appData.students;
+            document.getElementById('totalStudents').textContent = students.length;
+            
+            let passed = 0, failed = 0, improvement = 0;
+            
+            students.forEach(student => {
+                const avg = calculateStudentAverage(student.id);
+                if (avg >= appData.passingThreshold) {
+                    if (avg < appData.improvementThreshold) improvement++;
+                    else passed++;
+                } else {
+                    failed++;
+                }
+            });
+            
+            document.getElementById('passedStudents').textContent = passed;
+            document.getElementById('failedStudents').textContent = failed;
+            document.getElementById('improvementStudents').textContent = improvement;
+            
+            renderDashboardTable();
+        }
+
+        function calculateStudentAverage(studentId) {
+            const grades = appData.grades[studentId] || {};
+            let total = 0, count = 0;
+            Object.values(grades).forEach(g => {
+                if (g.final) {
+                    total += parseFloat(g.final);
+                    count++;
+                }
+            });
+            return count > 0 ? (total / count).toFixed(2) : 0;
+        }
+
+        function renderDashboardTable() {
+            const tbody = document.getElementById('dashboardBody');
+            const search = document.getElementById('dashboardSearch')?.value.toLowerCase() || '';
+            const sectionFilter = document.getElementById('dashboardSectionFilter')?.value || '';
+            const gradeFilter = document.getElementById('dashboardGrade')?.value || '';
+            
+            tbody.innerHTML = '';
+            
+            appData.students.forEach(student => {
+                if (search && !student.name.toLowerCase().includes(search)) return;
+                if (sectionFilter && student.section !== sectionFilter) return;
+                if (gradeFilter && student.gradeLevel !== gradeFilter) return;
+                
+                const avg = calculateStudentAverage(student.id);
+                const subjects = Object.keys(appData.grades[student.id] || {}).length;
+                
+                let status = 'Not Graded';
+                let statusClass = '';
+                
+                if (avg > 0) {
+                    if (avg >= appData.passingThreshold) {
+                        if (avg < appData.improvementThreshold) {
+                            status = 'Needs Improvement';
+                            statusClass = 'status-improvement';
+                        } else {
+                            status = 'Passed';
+                            statusClass = 'status-passed';
+                        }
+                    } else {
+                        status = 'Failed';
+                        statusClass = 'status-failed';
+                    }
+                }
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${student.name}</strong></td>
+                    <td>Grade ${student.gradeLevel} - ${student.section}</td>
+                    <td>${subjects}/8 subjects</td>
+                    <td>${avg > 0 ? avg : '--'}</td>
+                    <td class="${statusClass}">${status}</td>
+                    <td>
+                        <button onclick="editStudentGrades('${student.id}')" class="btn-icon">Edit Grades</button>
+                        <button onclick="printStudentReportById('${student.id}')" class="btn-icon secondary">Print</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            // Update section filter options
+            const sections = [...new Set(appData.students.map(s => s.section))].sort();
+            const sectionSelect = document.getElementById('dashboardSectionFilter');
+            const currentVal = sectionSelect.value;
+            sectionSelect.innerHTML = '<option value="">All Sections</option>' + 
+                sections.map(s => `<option value="${s}">${s}</option>`).join('');
+            sectionSelect.value = currentVal;
+        }
+
+        function filterDashboard() {
+            renderDashboardTable();
+        }
+
+        // Student Management
+        function addStudent() {
+            const name = document.getElementById('newStudentName').value.trim();
+            const grade = document.getElementById('newStudentGrade').value;
+            const section = document.getElementById('newStudentSection').value.trim();
+            
+            if (!name || !grade || !section) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+            
+            const student = {
+                id: 'STU' + Date.now(),
+                name: name,
+                gradeLevel: grade,
+                section: section.toUpperCase(),
+                accessCode: generateAccessCode()
+            };
+            
+            appData.students.push(student);
+            appData.grades[student.id] = {};
+            saveData();
+            
+            document.getElementById('newStudentName').value = '';
+            document.getElementById('newStudentGrade').value = '';
+            document.getElementById('newStudentSection').value = '';
+            
+            renderStudents();
+            updateGradeStudentSelect();
+            renderDashboard();
+            showToast('Student added successfully!', 'success');
+        }
+
+        function generateAccessCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            // Check for duplicates
+            const exists = appData.students.some(s => s.accessCode === code);
+            return exists ? generateAccessCode() : code;
+        }
+
+        function renderStudents() {
+            const tbody = document.getElementById('studentsBody');
+            const search = document.getElementById('studentSearch').value.toLowerCase();
+            
+            tbody.innerHTML = '';
+            
+            appData.students.forEach(student => {
+                if (search && !student.name.toLowerCase().includes(search)) return;
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${student.name}</td>
+                    <td>Grade ${student.gradeLevel}</td>
+                    <td>${student.section}</td>
+                    <td><code style="background: var(--gray-200); padding: 4px 8px; border-radius: 4px; font-family: monospace;">${student.accessCode}</code></td>
+                    <td class="action-btns">
+                        <button onclick="editStudent('${student.id}')" class="btn-icon secondary">Edit</button>
+                        <button onclick="deleteStudent('${student.id}')" class="btn-icon delete">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function deleteStudent(id) {
+            if (!confirm('Are you sure you want to delete this student? All grades will be lost.')) return;
+            
+            appData.students = appData.students.filter(s => s.id !== id);
+            delete appData.grades[id];
+            saveData();
+            renderStudents();
+            updateGradeStudentSelect();
+            renderDashboard();
+            showToast('Student deleted', 'success');
+        }
+
+        function editStudent(id) {
+            const student = appData.students.find(s => s.id === id);
+            if (!student) return;
+            
+            const newName = prompt('Student Name:', student.name);
+            if (newName === null) return;
+            
+            const newSection = prompt('Section:', student.section);
+            if (newSection === null) return;
+            
+            student.name = newName.trim() || student.name;
+            student.section = (newSection.trim() || student.section).toUpperCase();
+            
+            saveData();
+            renderStudents();
+            renderDashboard();
+            showToast('Student updated', 'success');
+        }
+
+        function updateGradeStudentSelect() {
+            const select = document.getElementById('gradeStudentSelect');
+            select.innerHTML = '<option value="">Select Student</option>' +
+                appData.students.map(s => `<option value="${s.id}">${s.name} (Grade ${s.gradeLevel}-${s.section})</option>`).join('');
+        }
+
+        // Grade Management
+        function loadStudentGrades() {
+            const studentId = document.getElementById('gradeStudentSelect').value;
+            if (!studentId) {
+                document.getElementById('gradeEditor').classList.add('hidden');
+                document.getElementById('noStudentSelected').classList.remove('hidden');
+                return;
+            }
+            
+            editingStudentId = studentId;
+            const student = appData.students.find(s => s.id === studentId);
+            document.getElementById('gradeStudentName').textContent = student.name;
+            document.getElementById('gradeStudentInfo').textContent = `Grade ${student.gradeLevel} - ${student.section}`;
+            
+            const tbody = document.getElementById('gradesBody');
+            tbody.innerHTML = '';
+            
+            // Initialize grades if not exist
+            if (!appData.grades[studentId]) appData.grades[studentId] = {};
+            
+            defaultSubjects.forEach(subject => {
+                if (!appData.grades[studentId][subject]) {
+                    appData.grades[studentId][subject] = { t1: '', t2: '', t3: '', final: '', remarks: '' };
+                }
+                
+                const g = appData.grades[studentId][subject];
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${subject}</strong></td>
+                    <td><input type="number" class="grade-input" id="${subject}_t1" value="${g.t1}" min="0" max="100" placeholder="0-100"></td>
+                    <td><input type="number" class="grade-input" id="${subject}_t2" value="${g.t2}" min="0" max="100" placeholder="0-100"></td>
+                    <td><input type="number" class="grade-input" id="${subject}_t3" value="${g.t3}" min="0" max="100" placeholder="0-100"></td>
+                    <td><input type="number" class="grade-input" id="${subject}_final" value="${g.final}" min="0" max="100" placeholder="Auto" style="font-weight: bold; background: var(--gray-100);"></td>
+                    <td>
+                        <select id="${subject}_remarks" style="padding: 6px; font-size: 13px;">
+                            <option value="">Auto</option>
+                            <option value="Passed" ${g.remarks === 'Passed' ? 'selected' : ''}>Passed</option>
+                            <option value="Failed" ${g.remarks === 'Failed' ? 'selected' : ''}>Failed</option>
+                            <option value="Needs Improvement" ${g.remarks === 'Needs Improvement' ? 'selected' : ''}>Needs Improvement</option>
+                        </select>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            document.getElementById('gradeEditor').classList.remove('hidden');
+            document.getElementById('noStudentSelected').classList.add('hidden');
+        }
+
+        function autoCalculateFinals() {
+            defaultSubjects.forEach(subject => {
+                const t1 = parseFloat(document.getElementById(`${subject}_t1`).value) || 0;
+                const t2 = parseFloat(document.getElementById(`${subject}_t2`).value) || 0;
+                const t3 = parseFloat(document.getElementById(`${subject}_t3`).value) || 0;
+                
+                if (t1 || t2 || t3) {
+                    const final = ((t1 + t2 + t3) / 3).toFixed(2);
+                    document.getElementById(`${subject}_final`).value = final;
+                    
+                    // Auto remarks
+                    const remarksSelect = document.getElementById(`${subject}_remarks`);
+                    if (!remarksSelect.value) {
+                        const finalNum = parseFloat(final);
+                        if (finalNum >= appData.passingThreshold) {
+                            if (finalNum < appData.improvementThreshold) {
+                                remarksSelect.value = 'Needs Improvement';
+                            } else {
+                                remarksSelect.value = 'Passed';
+                            }
+                        } else {
+                            remarksSelect.value = 'Failed';
+                        }
+                    }
+                }
+            });
+            showToast('Final grades calculated', 'success');
+        }
+
+        function saveGrades() {
+            if (!editingStudentId) return;
+            
+            defaultSubjects.forEach(subject => {
+                const t1 = document.getElementById(`${subject}_t1`).value;
+                const t2 = document.getElementById(`${subject}_t2`).value;
+                const t3 = document.getElementById(`${subject}_t3`).value;
+                const final = document.getElementById(`${subject}_final`).value;
+                const remarks = document.getElementById(`${subject}_remarks`).value;
+                
+                appData.grades[editingStudentId][subject] = {
+                    t1: t1,
+                    t2: t2,
+                    t3: t3,
+                    final: final,
+                    remarks: remarks || generateRemarks(final)
+                };
+            });
+            
+            saveData();
+            renderDashboard();
+            showToast('Grades saved successfully!', 'success');
+        }
+
+        function generateRemarks(final) {
+            if (!final) return '';
+            const num = parseFloat(final);
+            if (num >= appData.improvementThreshold) return 'Passed';
+            if (num >= appData.passingThreshold) return 'Needs Improvement';
+            return 'Failed';
+        }
+
+        function editStudentGrades(studentId) {
+            showSection('grades');
+            document.getElementById('gradeStudentSelect').value = studentId;
+            loadStudentGrades();
+        }
+
+        // Bulk Upload
+        function downloadTemplate() {
+            let csv = 'Student Name,Grade Level,Section,Subject,1st Trimester,2nd Trimester,3rd Trimester,Final Grade (Optional),Remarks (Optional)\n';
+            
+            // Add sample rows
+            csv += 'Dela Cruz, Juan A.,7,A,Filipino,85,88,90,,\n';
+            csv += 'Dela Cruz, Juan A.,7,A,English,82,85,87,,\n';
+            csv += 'Santos, Maria B.,8,B,Mathematics,90,92,91,,\n';
+            
+            downloadCSV(csv, 'grade_template.csv');
+            showToast('Template downloaded', 'success');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            document.getElementById('uploadZone').classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length) processCSV(files[0]);
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            document.getElementById('uploadZone').classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            document.getElementById('uploadZone').classList.remove('dragover');
+        }
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) processCSV(file);
+        }
+
+        function processCSV(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                parseCSV(text);
+            };
+            reader.readAsText(file);
+        }
+
+        function parseCSV(text) {
+            const lines = text.trim().split('\n');
+            const headers = lines[0].split(',').map(h => h.trim());
+            currentUploadData = [];
+            
+            for (let i = 1; i < lines.length; i++) {
+                const values = lines[i].split(',').map(v => v.trim());
+                if (values.length < 6) continue;
+                
+                currentUploadData.push({
+                    row: i + 1,
+                    studentName: values[0],
+                    gradeLevel: values[1],
+                    section: values[2],
+                    subject: values[3],
+                    t1: values[4],
+                    t2: values[5],
+                    t3: values[6],
+                    final: values[7] || '',
+                    remarks: values[8] || '',
+                    errors: []
+                });
+            }
+            
+            validateUploadData();
+            showPreview();
+        }
+
+        function validateUploadData() {
+            currentUploadData.forEach(row => {
+                row.errors = [];
+                
+                // Check if student exists or can be created
+                const existingStudent = appData.students.find(s => 
+                    s.name.toLowerCase() === row.studentName.toLowerCase() &&
+                    s.gradeLevel === row.gradeLevel &&
+                    s.section.toLowerCase() === row.section.toLowerCase()
+                );
+                
+                if (!existingStudent && (!row.studentName || !row.gradeLevel || !row.section)) {
+                    row.errors.push('Missing student information');
+                }
+                
+                // Validate grades
+                ['t1', 't2', 't3'].forEach(trim => {
+                    const val = parseFloat(row[trim]);
+                    if (row[trim] && (isNaN(val) || val < 0 || val > 100)) {
+                        row.errors.push(`Invalid ${trim} grade`);
+                    }
+                });
+                
+                // Check subject
+                if (!defaultSubjects.includes(row.subject)) {
+                    row.errors.push('Unknown subject');
+                }
+            });
+        }
+
+        function showPreview() {
+            document.getElementById('uploadStep').classList.add('hidden');
+            document.getElementById('previewStep').classList.remove('hidden');
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step1').classList.add('completed');
+            document.getElementById('step2').classList.add('active');
+            
+            const tbody = document.getElementById('previewBody');
+            tbody.innerHTML = '';
+            
+            let hasErrors = false;
+            
+            currentUploadData.forEach(row => {
+                const tr = document.createElement('tr');
+                if (row.errors.length > 0) {
+                    tr.classList.add('error-row');
+                    hasErrors = true;
+                }
+                
+                tr.innerHTML = `
+                    <td>${row.row}</td>
+                    <td>${row.studentName}</td>
+                    <td>${row.subject}</td>
+                    <td>${row.t1}</td>
+                    <td>${row.t2}</td>
+                    <td>${row.t3}</td>
+                    <td>${row.errors.length > 0 ? '<span style="color: var(--danger);">❌ ' + row.errors.join(', ') + '</span>' : '<span style="color: var(--success);">✓ Valid</span>'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            document.getElementById('previewErrors').style.display = hasErrors ? 'block' : 'none';
+            document.getElementById('errorList').innerHTML = currentUploadData
+                .filter(r => r.errors.length > 0)
+                .map(r => `<li>Row ${r.row}: ${r.errors.join(', ')}</li>`)
+                .join('');
+            
+            document.getElementById('confirmBtn').disabled = hasErrors;
+            document.getElementById('confirmBtn').style.opacity = hasErrors ? '0.5' : '1';
+        }
+
+        function backToUpload() {
+            document.getElementById('previewStep').classList.add('hidden');
+            document.getElementById('uploadStep').classList.remove('hidden');
+            document.getElementById('step1').classList.add('active');
+            document.getElementById('step1').classList.remove('completed');
+            document.getElementById('step2').classList.remove('active');
+        }
+
+        function confirmUpload() {
+            let created = 0, updated = 0;
+            
+            currentUploadData.forEach(row => {
+                if (row.errors.length > 0) return;
+                
+                // Find or create student
+                let student = appData.students.find(s => 
+                    s.name.toLowerCase() === row.studentName.toLowerCase() &&
+                    s.gradeLevel === row.gradeLevel &&
+                    s.section.toLowerCase() === row.section.toLowerCase()
+                );
+                
+                if (!student) {
+                    student = {
+                        id: 'STU' + Date.now() + Math.random(),
+                        name: row.studentName,
+                        gradeLevel: row.gradeLevel,
+                        section: row.section.toUpperCase(),
+                        accessCode: generateAccessCode()
+                    };
+                    appData.students.push(student);
+                    appData.grades[student.id] = {};
+                    created++;
+                }
+                
+                // Update grades
+                if (!appData.grades[student.id][row.subject]) {
+                    appData.grades[student.id][row.subject] = {};
+                }
+                
+                const final = row.final || ((parseFloat(row.t1) + parseFloat(row.t2) + parseFloat(row.t3)) / 3).toFixed(2);
+                
+                appData.grades[student.id][row.subject] = {
+                    t1: row.t1,
+                    t2: row.t2,
+                    t3: row.t3,
+                    final: final,
+                    remarks: row.remarks || generateRemarks(final)
+                };
+                updated++;
+            });
+            
+            saveData();
+            
+            document.getElementById('previewStep').classList.add('hidden');
+            document.getElementById('resultStep').classList.remove('hidden');
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step2').classList.add('completed');
+            document.getElementById('step3').classList.add('active');
+            
+            document.getElementById('uploadResults').innerHTML = `
+                <p><strong>✅ Import Successful!</strong></p>
+                <p style="margin-top: 10px;">Students created: ${created}</p>
+                <p>Grade records updated: ${updated}</p>
+            `;
+            
+            renderDashboard();
+            renderStudents();
+            updateGradeStudentSelect();
+        }
+
+        function resetUpload() {
+            currentUploadData = [];
+            document.getElementById('resultStep').classList.add('hidden');
+            document.getElementById('uploadStep').classList.remove('hidden');
+            document.getElementById('step1').classList.add('active');
+            document.getElementById('step1').classList.remove('completed');
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step2').classList.remove('completed');
+            document.getElementById('step3').classList.remove('active');
+            document.getElementById('csvFile').value = '';
+        }
+
+        // Access Codes
+        function generateAllCodes() {
+            if (!confirm('This will regenerate all access codes. Continue?')) return;
+            
+            appData.students.forEach(student => {
+                student.accessCode = generateAccessCode();
+            });
+            
+            saveData();
+            renderAccessCodes();
+            showToast('All codes regenerated!', 'success');
+        }
+
+        function renderAccessCodes() {
+            const container = document.getElementById('codesContainer');
+            const search = document.getElementById('codeSearch')?.value.toLowerCase() || '';
+            
+            container.innerHTML = '';
+            
+            appData.students.forEach(student => {
+                if (search && !student.name.toLowerCase().includes(search)) return;
+                
+                const div = document.createElement('div');
+                div.className = 'code-item';
+                div.innerHTML = `
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 4px;">${student.name}</div>
+                        <div style="font-size: 0.85rem; color: var(--gray-600);">Grade ${student.gradeLevel}-${student.section}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="code-value">${student.accessCode}</div>
+                        <button onclick="copyCode('${student.accessCode}')" class="btn-icon secondary" style="margin-top: 5px; font-size: 12px;">Copy</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function copyCode(code) {
+            navigator.clipboard.writeText(code).then(() => {
+                showToast('Code copied to clipboard!', 'success');
+            });
+        }
+
+        function exportCodesCSV() {
+            let csv = 'Student Name,Grade Level,Section,Access Code\n';
+            appData.students.forEach(s => {
+                csv += `"${s.name}",${s.gradeLevel},${s.section},${s.accessCode}\n`;
+            });
+            downloadCSV(csv, 'parent_access_codes.csv');
+            showToast('Codes exported!', 'success');
+        }
+
+        function printCodes() {
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Access Codes - ${appData.schoolName}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 40px; }
+                        .header { text-align: center; margin-bottom: 30px; }
+                        .code-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+                        .code-item { border: 2px solid #333; padding: 15px; page-break-inside: avoid; }
+                        .code { font-family: monospace; font-size: 24px; font-weight: bold; letter-spacing: 3px; margin-top: 10px; }
+                        @media print { .code-list { grid-template-columns: repeat(2, 1fr); } }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>${appData.schoolName}</h1>
+                        <p>Parent Access Codes</p>
+                        <p style="color: #666;">Teacher: ${appData.teacherName}</p>
+                    </div>
+                    <div class="code-list">
+                        ${appData.students.map(s => `
+                            <div class="code-item">
+                                <div><strong>${s.name}</strong></div>
+                                <div style="color: #666; font-size: 14px;">Grade ${s.gradeLevel} - Section ${s.section}</div>
+                                <div class="code">${s.accessCode}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Settings
+        function loadSettings() {
+            document.getElementById('settingSchoolName').value = appData.schoolName;
+            document.getElementById('settingTeacherName').value = appData.teacherName;
+            
+            const logoPreview = document.getElementById('logoPreview');
+            if (appData.logo) {
+                logoPreview.innerHTML = `<img src="${appData.logo}" style="max-width: 100%; border-radius: 8px;">`;
+            }
+            
+            document.getElementById('passingThreshold').value = appData.passingThreshold;
+            document.getElementById('improvementThreshold').value = appData.improvementThreshold;
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                appData.logo = e.target.result;
+                document.getElementById('logoPreview').innerHTML = `<img src="${e.target.result}" style="max-width: 100%; border-radius: 8px;">`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveSettings() {
+            appData.schoolName = document.getElementById('settingSchoolName').value || 'School Name';
+            appData.teacherName = document.getElementById('settingTeacherName').value || 'Teacher Name';
+            saveData();
+            updateLandingPage();
+            
+            document.getElementById('adminSchoolName').textContent = appData.schoolName;
+            document.getElementById('adminTeacherName').textContent = appData.teacherName;
+            
+            showToast('Settings saved!', 'success');
+        }
+
+        function checkPasswordStrength() {
+            const password = document.getElementById('newPassword').value;
+            const bar = document.getElementById('strengthBar');
+            
+            if (password.length < 6) {
+                bar.className = 'password-strength-bar strength-weak';
+            } else if (password.length < 10) {
+                bar.className = 'password-strength-bar strength-medium';
+            } else {
+                bar.className = 'password-strength-bar strength-strong';
+            }
+        }
+
+        function changePassword() {
+            const current = document.getElementById('currentPassword').value;
+            const newPass = document.getElementById('newPassword').value;
+            const confirm = document.getElementById('confirmPassword').value;
+            
+            if (current !== appData.adminPassword) {
+                showToast('Current password is incorrect', 'error');
+                return;
+            }
+            
+            if (newPass.length < 6) {
+                showToast('Password must be at least 6 characters', 'error');
+                return;
+            }
+            
+            if (newPass !== confirm) {
+                showToast('New passwords do not match', 'error');
+                return;
+            }
+            
+            appData.adminPassword = newPass;
+            saveData();
+            
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+            document.getElementById('strengthBar').className = 'password-strength-bar';
+            
+            showToast('Password changed successfully!', 'success');
+        }
+
+        function saveGradingConfig() {
+            appData.passingThreshold = parseInt(document.getElementById('passingThreshold').value) || 75;
+            appData.improvementThreshold = parseInt(document.getElementById('improvementThreshold').value) || 80;
+            saveData();
+            renderDashboard();
+            showToast('Grading configuration saved!', 'success');
+        }
+
+        function clearAllData() {
+            if (!confirm('WARNING: This will delete ALL data including students, grades, and settings. This cannot be undone. Are you sure?')) return;
+            if (!confirm('Are you absolutely sure? Type "DELETE" to confirm.')) return;
+            
+            localStorage.removeItem('gradeManagementData');
+            location.reload();
+        }
+
+        // Parent Access
+        function accessGrades() {
+            const code = document.getElementById('accessCodeInput').value.trim().toUpperCase();
+            const student = appData.students.find(s => s.accessCode === code);
+            
+            if (!student) {
+                document.getElementById('accessError').style.display = 'block';
+                return;
+            }
+            
+            document.getElementById('accessError').style.display = 'none';
+            showParentView(student);
+        }
+
+        function showParentView(student) {
+            document.getElementById('landingPage').classList.add('hidden');
+            document.getElementById('parentView').classList.remove('hidden');
+            
+            // Header info
+            document.getElementById('parentSchoolName').textContent = appData.schoolName;
+            document.getElementById('parentTeacherName').textContent = appData.teacherName;
+            
+            if (appData.logo) {
+                document.getElementById('parentLogo').src = appData.logo;
+                document.getElementById('parentLogo').style.display = 'block';
+                document.getElementById('parentLogoPlaceholder').style.display = 'none';
+            } else {
+                document.getElementById('parentLogo').style.display = 'none';
+                document.getElementById('parentLogoPlaceholder').style.display = 'flex';
+            }
+            
+            // Student info
+            document.getElementById('parentStudentName').textContent = student.name;
+            document.getElementById('parentGradeLevel').textContent = 'Grade ' + student.gradeLevel;
+            document.getElementById('parentSection').textContent = student.section;
+            
+            // Grades
+            const tbody = document.getElementById('parentGradesBody');
+            tbody.innerHTML = '';
+            
+            const grades = appData.grades[student.id] || {};
+            let total = 0, count = 0;
+            
+            defaultSubjects.forEach(subject => {
+                const g = grades[subject] || { t1: '--', t2: '--', t3: '--', final: '--', remarks: '--' };
+                const tr = document.createElement('tr');
+                
+                let remarksClass = '';
+                if (g.remarks === 'Passed') remarksClass = 'status-passed';
+                else if (g.remarks === 'Failed') remarksClass = 'status-failed';
+                else if (g.remarks === 'Needs Improvement') remarksClass = 'status-improvement';
+                
+                tr.innerHTML = `
+                    <td><strong>${subject}</strong></td>
+                    <td>${g.t1}</td>
+                    <td>${g.t2}</td>
+                    <td>${g.t3}</td>
+                    <td style="font-weight: bold;">${g.final}</td>
+                    <td class="${remarksClass}">${g.remarks}</td>
+                `;
+                tbody.appendChild(tr);
+                
+                if (g.final && g.final !== '--') {
+                    total += parseFloat(g.final);
+                    count++;
+                }
+            });
+            
+            const average = count > 0 ? (total / count).toFixed(2) : '--';
+            document.getElementById('parentGeneralAverage').textContent = average;
+        }
+
+        function backToLanding() {
+            document.getElementById('parentView').classList.add('hidden');
+            document.getElementById('landingPage').classList.remove('hidden');
+            document.getElementById('accessCodeInput').value = '';
+        }
+
+        // Print Reports
+        function printStudentReport() {
+            if (!editingStudentId) return;
+            printStudentReportById(editingStudentId);
+        }
+
+        function printStudentReportById(studentId) {
+            const student = appData.students.find(s => s.id === studentId);
+            if (!student) return;
+            
+            const grades = appData.grades[studentId] || {};
+            let total = 0, count = 0;
+            
+            let gradesHTML = '';
+            defaultSubjects.forEach(subject => {
+                const g = grades[subject] || { t1: '--', t2: '--', t3: '--', final: '--', remarks: '--' };
+                gradesHTML += `
+                    <tr>
+                        <td style="padding: 10px; border-bottom: 1px solid #ddd;">${subject}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #ddd; text-align: center;">${g.t1}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #ddd; text-align: center;">${g.t2}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #ddd; text-align: center;">${g.t3}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #ddd; text-align: center; font-weight: bold;">${g.final}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #ddd; text-align: center;">${g.remarks}</td>
+                    </tr>
+                `;
+                if (g.final && g.final !== '--') {
+                    total += parseFloat(g.final);
+                    count++;
+                }
+            });
+            
+            const average = count > 0 ? (total / count).toFixed(2) : '--';
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Grade Report - ${student.name}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 40px; max-width: 800px; margin: 0 auto; }
+                        .header { text-align: center; margin-bottom: 30px; border-bottom: 3px solid #333; padding-bottom: 20px; }
+                        .logo { max-width: 100px; margin-bottom: 15px; }
+                        .student-info { background: #f5f5f5; padding: 20px; margin-bottom: 20px; border-radius: 8px; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        th { background: #333; color: white; padding: 12px; text-align: center; }
+                        .footer { margin-top: 40px; text-align: center; color: #666; font-size: 12px; }
+                        .average { text-align: center; margin-top: 20px; padding: 15px; background: #e3f2fd; border-radius: 8px; }
+                        @media print { body { padding: 20px; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        ${appData.logo ? `<img src="${appData.logo}" class="logo">` : '<h1>🏫</h1>'}
+                        <h2>${appData.schoolName}</h2>
+                        <p>Official Grade Report</p>
+                    </div>
+                    
+                    <div class="student-info">
+                        <h3>${student.name}</h3>
+                        <p>Grade ${student.gradeLevel} - Section ${student.section}</p>
+                        <p>Teacher: ${appData.teacherName}</p>
+                    </div>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>1st Trimester</th>
+                                <th>2nd Trimester</th>
+                                <th>3rd Trimester</th>
+                                <th>Final Grade</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${gradesHTML}
+                        </tbody>
+                    </table>
+                    
+                    <div class="average">
+                        <strong>General Average: ${average}</strong>
+                    </div>
+                    
+                    <div class="footer">
+                        <p>This is an official document from ${appData.schoolName}.</p>
+                        <p>Generated on ${new Date().toLocaleDateString()}</p>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Utilities
+        function downloadCSV(content, filename) {
+            const blob = new Blob([content], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function showToast(message, type = 'success') {
+            const existing = document.querySelector('.toast');
+            if (existing) existing.remove();
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
